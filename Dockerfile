@@ -17,7 +17,7 @@
 # enrollment token (auth-callout); for the local dev stack it connects
 # without one (workersdk.Connect).
 
-ARG BUILD_BASE=ghcr.io/opencairn-org/cairn-build-base:1@sha256:2dbbf47ed13d89ec27f8e7dd75322a926d7995727a1890dd42feff986bf9bab7
+ARG BUILD_BASE=ghcr.io/opencairn-org/cairn-build-base:1@sha256:5c1ce3b298129eee8d265847e382b5ddb477610b91067378036571d9f85fdd54
 
 # ---- build stage ----------------------------------------------------------
 FROM ${BUILD_BASE} AS build
