@@ -23,8 +23,9 @@ name: Build & push strava-worker image
 # dependency on the core toolchain. It is pulled from the PUBLIC
 # ghcr.io/opencairn-org/cairn-build-base:1 package.
 #
-# Gate: `make check` (the same target check.yml runs) must pass first; a v*
-# tag must also be on main. Actions are pinned to commit SHAs (Renovate).
+# Gate: check.yml (`make check`) must pass before anything is published; a v*
+# tag must also be on main. On a pull request check.yml runs by itself, so this
+# workflow only builds. Actions are pinned to commit SHAs (Renovate).
 #
 # Triggers:
 #   - push to the default branch  → publishes  sha-<short>  (+ latest)
@@ -51,54 +52,21 @@ env:
   BUILD_BASE: ghcr.io/opencairn-org/cairn-build-base:1
 
 jobs:
-  # Gate: the full check, unprivileged. A release tag must also be on main.
-  verify:
-    name: make check
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0          # gitleaks scans the history
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false              # a publishing build does not read caches other runs wrote
-      - name: gitleaks, pinned and checksum-verified
-        env:
-          # renovate: datasource=github-releases depName=gitleaks/gitleaks
-          GITLEAKS_VERSION: v8.30.1
-        run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.local/bin"
-          v=${GITLEAKS_VERSION#v}
-          base="https://github.com/gitleaks/gitleaks/releases/download/${GITLEAKS_VERSION}"
-          curl -sSfLO "${base}/gitleaks_${v}_linux_x64.tar.gz"
-          curl -sSfL "${base}/gitleaks_${v}_checksums.txt" | grep " gitleaks_${v}_linux_x64.tar.gz$" | sha256sum -c -
-          tar -xzf "gitleaks_${v}_linux_x64.tar.gz" -C "$HOME/.local/bin" gitleaks
-          rm "gitleaks_${v}_linux_x64.tar.gz"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Tag is on main
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag not on main"; exit 1; }
-      - name: make check
-        run: |
-          make tools
-          export PATH="$(go env GOPATH)/bin:$PATH"
-          make check
+  # Gate: the full check, unprivileged.
+  check:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/check.yml # zizmor: ignore[self-repository] -- the documented relative form
 
   build-push:
     name: Build & push cairn-provider-strava
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: verify
+    needs: check
+    # check is skipped on pull requests; everywhere else it has to be green.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.check.result == 'success') }}
     outputs:
       digest: ${{ steps.build.outputs.digest }}   # for the release job
-    # id-token/attestations only here — the verify job stays unprivileged. This
+    # id-token/attestations only here — the check job stays unprivileged. This
     # job also runs on PRs (build-only gate); the sign/attest steps are gated
     # off there, and fork PRs get no OIDC token anyway.
     permissions:
@@ -110,7 +78,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0          # the tag check needs main
           persist-credentials: false
+
+      - name: Tag is on main
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "tag not on main"; exit 1; }
 
       # Reproducible image timestamps: BuildKit takes them from the commit.
       - name: SOURCE_DATE_EPOCH from the commit

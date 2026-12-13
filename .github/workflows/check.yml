@@ -1,11 +1,11 @@
 # Runs `make check`, the definition of green: lint, tests, coverage gate,
 # audit (govulncheck, licenses, tidy, gitleaks), build and fleetlint.
+# build.yml calls this workflow as the gate before it publishes an image from main or a v* tag.
 # Actions are pinned to commit SHAs; Renovate keeps the pins current.
 name: check
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
   workflow_dispatch:
   schedule:
     - cron: "23 6 * * 1"   # weekly: catches new vulnerabilities in unchanged code
