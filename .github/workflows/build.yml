@@ -52,8 +52,9 @@ env:
   BUILD_BASE: ghcr.io/opencairn-org/cairn-build-base:1
 
 jobs:
-  # Gate: the full check, unprivileged.
-  check:
+  # Gate: the full check, unprivileged. Not named check: skipped on a pull request,
+  # it would report a second, passed "check" next to the one main requires.
+  gate:
     if: github.event_name != 'pull_request'
     uses: ./.github/workflows/check.yml # zizmor: ignore[self-repository] -- the documented relative form
 
@@ -61,9 +62,9 @@ jobs:
     name: Build & push cairn-provider-strava
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: check
-    # check is skipped on pull requests; everywhere else it has to be green.
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.check.result == 'success') }}
+    needs: gate
+    # gate is skipped on pull requests; everywhere else it has to be green.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.gate.result == 'success') }}
     outputs:
       digest: ${{ steps.build.outputs.digest }}   # for the release job
     # id-token/attestations only here — the check job stays unprivileged. This
