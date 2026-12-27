@@ -17,7 +17,7 @@ the worker's behaviour or configuration.
   v0.8.0, which carries the contract of core 0.8: multisport legs and the
   transition type. Strava has neither: it lists the legs of a triathlon as
   separate activities, and they are imported as before.
-- Dependency updates that come with the SDK (nats.go, protobuf,
+- Dependency updates that come with the SDK (nats.go, nkeys, compress,
   `golang.org/x/*`).
 
 ## [0.7.2] — 2026-11-20
