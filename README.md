@@ -67,6 +67,23 @@ export CAIRN_STRAVA_OAUTH_BASE_URL=http://127.0.0.1:8099/oauth   # authorize + t
 auto-approves the authorize round-trip, serves seeded rides (laps, streams,
 gear) and takes test directions on `/_mock/*` (`--help` lists the flags).
 
+## Before release (lockstep with cairn-core v0.8.0)
+
+cairn-core v0.8.0 adds multisport to the worker contract. A multisport event
+(triathlon, duathlon, brick workout) is one activity per leg: every leg is its
+own `ActivitySourcePayload` with its own external id, and the legs share
+`multisport_group` (any string unique per event and account), with
+`multisport_leg_index` (from 1) and `multisport_leg_count`. The change-over
+between two legs is a payload of the new type `ACTIVITY_TYPE_TRANSITION`.
+The list below is what is left to do before the release that ships in step
+with core v0.8.0.
+
+- [ ] Update to the the Go SDK (`cairn-provider-sdk-go` v0.8.x) release for
+      core v0.8.0, which carries the regenerated protocol stubs.
+- [ ] State core v0.8.0 as the minimum core version (this README and the
+      release notes).
+- [ ] Add the changes to `CHANGELOG.md`.
+
 ## Versioning
 
 Three versions, defined in [core ADR 0005](https://github.com/opencairn-org/cairn-core/blob/main/docs/adr/0005-provider-versioning.md)
