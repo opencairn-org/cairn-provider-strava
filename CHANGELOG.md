@@ -6,6 +6,20 @@ to follow [Semantic Versioning](https://semver.org/). Dates are ISO-8601.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-27
+
+For cairn-core 0.8. Needs core 0.8.0 or later; core 0.7 refuses this worker,
+and core 0.8 refuses the 0.7 workers, so upgrade both together. No change to
+the worker's behaviour or configuration.
+
+### Changed
+- Built on [cairn-provider-sdk-go](https://github.com/opencairn-org/cairn-provider-sdk-go)
+  v0.8.0, which carries the contract of core 0.8: multisport legs and the
+  transition type. Strava has neither: it lists the legs of a triathlon as
+  separate activities, and they are imported as before.
+- Dependency updates that come with the SDK (nats.go, nkeys, compress,
+  `golang.org/x/*`).
+
 ## [0.7.2] — 2026-11-20
 
 Built on [cairn-provider-sdk-go](https://github.com/opencairn-org/cairn-provider-sdk-go)

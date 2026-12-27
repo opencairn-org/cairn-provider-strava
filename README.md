@@ -32,7 +32,7 @@ proto stubs) and the worker loop; this repository holds only the Strava
 client, the mapping and the handlers. There is no Go-code dependency on
 cairn-core and no buf / proto-generation step at build time: a proto change
 is a new SDK release. The SDK's major.minor follows cairn-core's, and so
-does this worker's: 0.7.x runs against core 0.7.
+does this worker's: 0.8.x runs against core 0.8 (0.8.0 or later).
 
 The Docker build uses the shared `cairn-build-base` toolchain image by
 default (pinned Go 1.26, consistent with cairn-core). That's only a *toolchain*
