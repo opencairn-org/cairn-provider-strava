@@ -32,7 +32,7 @@ proto stubs) and the worker loop; this repository holds only the Strava
 client, the mapping and the handlers. There is no Go-code dependency on
 cairn-core and no buf / proto-generation step at build time: a proto change
 is a new SDK release. The SDK's major.minor follows cairn-core's, and so
-does this worker's: 0.7.x runs against core 0.7.
+does this worker's: 0.8.x runs against core 0.8 (0.8.0 or later).
 
 The Docker build uses the shared `cairn-build-base` toolchain image by
 default (pinned Go 1.26, consistent with cairn-core). That's only a *toolchain*
@@ -66,23 +66,6 @@ export CAIRN_STRAVA_OAUTH_BASE_URL=http://127.0.0.1:8099/oauth   # authorize + t
 `CAIRN_STRAVA_TOKEN_URL` still overrides the token endpoint alone. The mock
 auto-approves the authorize round-trip, serves seeded rides (laps, streams,
 gear) and takes test directions on `/_mock/*` (`--help` lists the flags).
-
-## Before release (lockstep with cairn-core v0.8.0)
-
-cairn-core v0.8.0 adds multisport to the worker contract. A multisport event
-(triathlon, duathlon, brick workout) is one activity per leg: every leg is its
-own `ActivitySourcePayload` with its own external id, and the legs share
-`multisport_group` (any string unique per event and account), with
-`multisport_leg_index` (from 1) and `multisport_leg_count`. The change-over
-between two legs is a payload of the new type `ACTIVITY_TYPE_TRANSITION`.
-The list below is what is left to do before the release that ships in step
-with core v0.8.0.
-
-- [ ] Update to the the Go SDK (`cairn-provider-sdk-go` v0.8.x) release for
-      core v0.8.0, which carries the regenerated protocol stubs.
-- [ ] State core v0.8.0 as the minimum core version (this README and the
-      release notes).
-- [ ] Add the changes to `CHANGELOG.md`.
 
 ## Versioning
 
