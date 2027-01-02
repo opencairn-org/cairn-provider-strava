@@ -13,7 +13,7 @@ CLA. Sign off your commits (`git commit -s`) to assert the
 ## Setup
 
 - Go (version in `go.mod`), `make`, and the pinned gate tools: `make tools`
-  installs golangci-lint, govulncheck, go-licenses and fleetlint;
+  installs golangci-lint, govulncheck, go-licenses, gremlins and fleetlint;
   [gitleaks](https://github.com/gitleaks/gitleaks) comes from its own release.
 - Git hooks: `prek install` runs `.pre-commit-config.yaml` — hygiene, secret
   and workflow checks and conventional commit messages on commit, `make check`

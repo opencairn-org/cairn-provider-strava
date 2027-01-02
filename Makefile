@@ -18,13 +18,17 @@ GOVULNCHECK_VERSION ?= v1.9.0
 # renovate: datasource=go depName=github.com/google/go-licenses/v2
 GO_LICENSES_VERSION ?= v2.0.1
 # renovate: datasource=go depName=github.com/fleetlint/fleetlint
-FLEETLINT_VERSION   ?= v0.11.0
+FLEETLINT_VERSION   ?= v0.13.1
+# renovate: datasource=go depName=github.com/go-gremlins/gremlins
+GREMLINS_VERSION    ?= v0.6.0
+# Mutation test efficacy floor for the worker package.
+MUTATION_MIN        ?= 80
 # Tools are built with this module's toolchain: golangci-lint refuses code that targets a newer Go than it was built with.
 TOOLCHAIN   := $(shell go env GOVERSION)
 # fleetlint is the exception: it reads the repository and compiles none of it, so it is built with the Go its own
 # go.mod asks for (1.27 since v0.10.1), which GOTOOLCHAIN=auto fetches where CI pins GOTOOLCHAIN=local.
 
-.PHONY: help tools fmt lint vet test cover audit bench build image dist check-fast check release tidy clean
+.PHONY: help tools fmt lint vet test cover audit bench mutate build image dist check-fast check release tidy clean
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*##' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -33,6 +37,7 @@ tools: ## install the pinned Go tools the gates use (gitleaks comes from its own
 	GOTOOLCHAIN=$(TOOLCHAIN) go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)
 	GOTOOLCHAIN=$(TOOLCHAIN) go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
 	GOTOOLCHAIN=$(TOOLCHAIN) go install github.com/google/go-licenses/v2@$(GO_LICENSES_VERSION)
+	GOTOOLCHAIN=$(TOOLCHAIN) go install github.com/go-gremlins/gremlins/cmd/gremlins@$(GREMLINS_VERSION)
 	GOTOOLCHAIN=auto go install github.com/fleetlint/fleetlint/cmd/fleetlint@$(FLEETLINT_VERSION)
 
 fmt: ## format in place
@@ -64,6 +69,11 @@ audit: ## vulnerabilities, licenses, tidy module graph, secrets
 
 bench: ## benchmarks (not part of check)
 	go test -run='^$$' -bench=. -benchmem $(PKGS)
+
+mutate: ## mutation testing of the worker package (weekly in CI, not part of check)
+	# A cached base test run makes gremlins derive a near-zero timeout and every mutant times out.
+	# --integration: for a main package gremlins otherwise tests a path that does not exist and counts every mutant as killed.
+	GOFLAGS=-count=1 gremlins unleash --integration --timeout-coefficient 30 --threshold-efficacy $(MUTATION_MIN) ./cmd/worker-strava
 
 build: ## build the worker binary
 	CGO_ENABLED=0 go build -trimpath -o worker-strava ./cmd/worker-strava
